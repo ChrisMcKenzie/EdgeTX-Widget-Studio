@@ -40,10 +40,19 @@ Open the URL Vite prints (usually `http://localhost:5173/EdgeTX-Widget-Studio/`)
 ## GitHub Pages
 
 1. Push this repo to GitHub (suggested name: `EdgeTX-Widget-Studio`).
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main` (or run the **Deploy to GitHub Pages** workflow manually).
+2. **Settings → Pages → Build and deployment → Source: Deploy from a branch** → Branch: `gh-pages` / `/ (root)`.
+3. **Settings → Actions → General → Workflow permissions** → **Read and write permissions** (needed so workflows can update `gh-pages` and comment on PRs).
+4. Push to `main`/`master` (or run the **Deploy to GitHub Pages** workflow manually).
 
-The workflow sets `VITE_BASE_PATH` to `/<repository-name>/` so assets resolve under the project site URL.
+The production workflow sets `VITE_BASE_PATH` to `/<repository-name>/` and deploys to the `gh-pages` branch.
+
+### Pull request previews
+
+Each pull request gets a sticky comment with a live preview URL under:
+
+`https://<owner>.github.io/<repo>/pr-preview/pr-<number>/`
+
+Previews are updated on new commits and removed when the PR is closed. Production deploys keep the `pr-preview/` directory so open previews are not wiped.
 
 For a custom repo name or user/org site root:
 

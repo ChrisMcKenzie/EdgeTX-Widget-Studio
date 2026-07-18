@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { CustomCodeModal } from './components/CustomCodeModal'
 import { Header } from './components/Header'
 import { HelpModal } from './components/HelpModal'
 import { LuaModal } from './components/LuaModal'
@@ -16,7 +17,7 @@ import {
 import { generateLua, validateProject } from './features/export/luaGenerator'
 import { downloadZip } from './features/export/zipExport'
 import { SAMPLE_PROJECTS } from './samples/projects'
-import type { ModuleType, WidgetElement } from './types/project'
+import type { CustomElement, ModuleType, WidgetElement } from './types/project'
 
 export default function App() {
   const [state, dispatch] = useReducer(
@@ -26,12 +27,21 @@ export default function App() {
   )
   const [helpOpen, setHelpOpen] = useState(false)
   const [luaOpen, setLuaOpen] = useState(false)
+  const [customCodeId, setCustomCodeId] = useState<string | null>(null)
+  const [customCodeIsNew, setCustomCodeIsNew] = useState(false)
+  const pendingCustomPromptRef = useRef(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const selected = useMemo(
     () => state.project.elements.find((e) => e.id === state.selectedId) ?? null,
     [state.project.elements, state.selectedId],
   )
+
+  const customEditing = useMemo(() => {
+    if (!customCodeId) return null
+    const el = state.project.elements.find((e) => e.id === customCodeId)
+    return el?.type === 'custom' ? el : null
+  }, [state.project.elements, customCodeId])
 
   const issues = useMemo(() => validateProject(state.project), [state.project])
   const lua = useMemo(() => generateLua(state.project), [state.project])
@@ -63,9 +73,24 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [state.selectedId])
 
+  const openCustomCode = (id: string, isNew = false) => {
+    setCustomCodeId(id)
+    setCustomCodeIsNew(isNew)
+  }
+
   const addModule = (type: ModuleType, x?: number, y?: number) => {
+    if (type === 'custom') pendingCustomPromptRef.current = true
     dispatch({ type: 'ADD_ELEMENT', moduleType: type, x, y })
   }
+
+  // Prompt for Lua when a Custom Lua module is added from the palette / drop.
+  useEffect(() => {
+    if (!pendingCustomPromptRef.current || !state.selectedId) return
+    const el = state.project.elements.find((e) => e.id === state.selectedId)
+    if (el?.type !== 'custom') return
+    pendingCustomPromptRef.current = false
+    openCustomCode(el.id, true)
+  }, [state.selectedId, state.project.elements])
 
   return (
     <div className="app">
@@ -149,6 +174,7 @@ export default function App() {
           onDuplicate={() => dispatch({ type: 'DUPLICATE_ELEMENT' })}
           onBringForward={() => dispatch({ type: 'BRING_FORWARD' })}
           onSendBackward={() => dispatch({ type: 'SEND_BACKWARD' })}
+          onEditCustomCode={(id) => openCustomCode(id, false)}
         />
       </div>
 
@@ -161,6 +187,23 @@ export default function App() {
         onClose={() => setLuaOpen(false)}
         onCopy={() => void navigator.clipboard.writeText(lua)}
         onDownloadZip={() => downloadZip(state.project)}
+      />
+      <CustomCodeModal
+        open={Boolean(customEditing)}
+        element={customEditing}
+        isNew={customCodeIsNew}
+        onClose={() => {
+          setCustomCodeId(null)
+          setCustomCodeIsNew(false)
+        }}
+        onSave={(draft) => {
+          if (!customEditing) return
+          dispatch({
+            type: 'UPDATE_ELEMENT',
+            id: customEditing.id,
+            patch: draft as Partial<CustomElement>,
+          })
+        }}
       />
     </div>
   )

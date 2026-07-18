@@ -22,4 +22,14 @@ describe('App editor actions', () => {
     await user.selectOptions(screen.getByLabelText('Load sample'), 'elrs-link')
     expect(screen.getByDisplayValue('ELRSLINK')).toBeInTheDocument()
   })
+
+  it('prompts for custom Lua when adding a Custom Lua module', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /Custom Lua/i }))
+    expect(screen.getByRole('heading', { name: /Add custom Lua code/i })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Skip for now/i }))
+    expect(screen.queryByRole('heading', { name: /Add custom Lua code/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Edit custom Lua/i })).toBeInTheDocument()
+  })
 })

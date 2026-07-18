@@ -50,11 +50,24 @@ export function HelpModal({ open, onClose }: Props) {
             source field if needed.
           </p>
 
+          <h3>Custom Lua</h3>
+          <p>
+            Add a <strong>Custom Lua</strong> module when you need special sensors, CRSF helpers, or
+            drawing the visual modules do not cover. The studio prompts you for code when you add
+            the module; you can reopen the editor from the inspector.
+          </p>
+          <p>
+            List extra telemetry sources so they are cached in <code>create</code>, then use{' '}
+            <code>val(&quot;Name&quot;)</code> in refresh code. Preview shows a placeholder — verify
+            on the radio after export.
+          </p>
+
           <h3>Limits</h3>
           <ul>
             <li>Widget folder name ≤ 8 characters (letters/digits).</li>
             <li>Display name ≤ 10 characters.</li>
             <li>Color LCD radios, EdgeTX 2.10+ recommended.</li>
+            <li>Custom Lua is not sandboxed — only paste code you trust.</li>
           </ul>
         </div>
       </div>

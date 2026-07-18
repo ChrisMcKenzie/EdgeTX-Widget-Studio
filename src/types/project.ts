@@ -11,6 +11,7 @@ export type ModuleType =
   | 'gauge'
   | 'timer'
   | 'elrsLink'
+  | 'custom'
 
 export interface Rect {
   x: number
@@ -138,6 +139,32 @@ export interface ElrsLinkElement extends BaseElement {
   showLabel: boolean
 }
 
+/**
+ * Escape hatch for special sensors / CRSF / custom drawing.
+ * User Lua is injected into the generated widget create/refresh functions.
+ */
+export interface CustomElement extends BaseElement {
+  type: 'custom'
+  /** Label shown in the studio preview */
+  label: string
+  /**
+   * Extra telemetry / field names to resolve in create (comma or newline separated).
+   * Available via val("Name") in refresh code.
+   */
+  sources: string
+  /**
+   * Optional Lua body run inside create(zone, opts) after fields are resolved.
+   * Locals: widget, zone, opts
+   */
+  createCode: string
+  /**
+   * Lua body run inside refresh after visual modules of lower z-index.
+   * Locals: widget, zone coords zx/zy/zw/zh, val(source), event, touchState
+   * Also: ox, oy, ow, oh = this element's rect relative to the zone
+   */
+  code: string
+}
+
 export type WidgetElement =
   | TextElement
   | RectElement
@@ -148,6 +175,7 @@ export type WidgetElement =
   | GaugeElement
   | TimerElement
   | ElrsLinkElement
+  | CustomElement
 
 export interface WidgetOptions {
   backgroundColor: string

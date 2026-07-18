@@ -6,15 +6,33 @@ import {
   luaEscape,
   validateProject,
   colorToLua,
+  parseCustomSources,
+  indentLua,
 } from './luaGenerator'
 import { buildExportFiles, buildZipBytes } from './zipExport'
 import { formatTelemetryValue, formatTimerSeconds } from '../../modules/telemetryPresets'
 import { createElrsLinkSample } from '../../samples/projects'
-import type { TelemetryElement } from '../../types/project'
+import type { CustomElement, TelemetryElement } from '../../types/project'
 
 describe('luaEscape', () => {
   it('escapes quotes and backslashes', () => {
     expect(luaEscape('a"b\\c')).toBe('a\\"b\\\\c')
+  })
+})
+
+describe('parseCustomSources', () => {
+  it('splits comma and whitespace lists uniquely', () => {
+    expect(parseCustomSources('RxBt, RQly\nRxBt')).toEqual(['RxBt', 'RQly'])
+  })
+})
+
+describe('indentLua', () => {
+  it('indents non-empty lines', () => {
+    expect(indentLua('local a = 1\n\nreturn a', '  ')).toEqual([
+      '  local a = 1',
+      '',
+      '  return a',
+    ])
   })
 })
 
@@ -29,6 +47,14 @@ describe('validateProject', () => {
     const p = createElrsLinkSample()
     const issues = validateProject(p)
     expect(issues.filter((i) => i.level === 'error')).toHaveLength(0)
+  })
+
+  it('warns when custom lua has no code', () => {
+    const p = createEmptyProject({ folderName: 'CUST', displayName: 'Custom' })
+    const custom = getModule('custom').create(createId(), 1, 4, 4) as CustomElement
+    p.elements.push({ ...custom, code: '', createCode: '' })
+    const issues = validateProject(p)
+    expect(issues.some((i) => i.message.includes('no code'))).toBe(true)
   })
 })
 
@@ -59,6 +85,26 @@ describe('generateLua', () => {
 
   it('maps colors to lcd.RGB', () => {
     expect(colorToLua('#22c55e')).toBe('lcd.RGB(34,197,94)')
+  })
+
+  it('injects custom create/refresh code and extra sources', () => {
+    const p = createEmptyProject({
+      folderName: 'CUSTOM',
+      displayName: 'Custom',
+    })
+    const custom = getModule('custom').create(createId(), 1, 8, 12) as CustomElement
+    p.elements.push({
+      ...custom,
+      sources: 'RxBt, Special',
+      createCode: 'widget.tick = 0',
+      code: 'lcd.drawText(zx+ox, zy+oy, "Hi", SMLSIZE+WHITE)',
+    })
+    const lua = generateLua(p)
+    expect(lua).toContain('resolveField("RxBt")')
+    expect(lua).toContain('resolveField("Special")')
+    expect(lua).toContain('widget.tick = 0')
+    expect(lua).toContain('local ox, oy, ow, oh = 8, 12, 120, 48')
+    expect(lua).toContain('lcd.drawText(zx+ox, zy+oy, "Hi", SMLSIZE+WHITE)')
   })
 })
 

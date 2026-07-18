@@ -387,6 +387,79 @@ button.danger {
   max-height: 60vh;
 }
 
+.code-input {
+  width: 100%;
+  resize: vertical;
+  background: #020617;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.code-input.compact {
+  font-size: 0.8rem;
+}
+
+.preview-custom {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border: 1px dashed #64748b;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(56, 189, 248, 0.08),
+      rgba(56, 189, 248, 0.08) 6px,
+      rgba(15, 23, 42, 0.65) 6px,
+      rgba(15, 23, 42, 0.65) 12px
+    );
+  color: #e2e8f0;
+  text-align: center;
+  padding: 4px;
+}
+
+.preview-custom strong {
+  font-size: 11px;
+}
+
+.preview-custom span {
+  font-size: 9px;
+  color: #94a3b8;
+}
+
+.custom-code-modal .field {
+  margin-bottom: 0.85rem;
+}
+
+.custom-code-help {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.custom-code-help summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+.custom-code-help ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.custom-code-help code {
+  font-size: 0.78rem;
+}
+
 .issues {
   list-style: none;
   margin: 0;

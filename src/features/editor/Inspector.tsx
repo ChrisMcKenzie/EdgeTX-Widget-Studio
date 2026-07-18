@@ -15,6 +15,7 @@ interface Props {
   onDuplicate: () => void
   onBringForward: () => void
   onSendBackward: () => void
+  onEditCustomCode?: (id: string) => void
 }
 
 function Field({
@@ -45,12 +46,18 @@ export function Inspector({
   onDuplicate,
   onBringForward,
   onSendBackward,
+  onEditCustomCode,
 }: Props) {
   const usedSources = new Set<string>()
   for (const el of project.elements) {
     if ('source' in el) usedSources.add(String(el.source))
     if (el.type === 'elrsLink') usedSources.add(el.metric)
     if (el.type === 'timer') usedSources.add(`Tmr${el.timerIndex + 1}`)
+    if (el.type === 'custom') {
+      for (const src of el.sources.split(/[\s,]+/)) {
+        if (src.trim()) usedSources.add(src.trim())
+      }
+    }
   }
 
   return (
@@ -196,7 +203,15 @@ export function Inspector({
               </Field>
             ))}
           </div>
-          <ElementFields el={selected} onChange={(patch) => onUpdateElement(selected.id, patch)} />
+          <ElementFields
+            el={selected}
+            onChange={(patch) => onUpdateElement(selected.id, patch)}
+            onEditCustomCode={
+              selected.type === 'custom' && onEditCustomCode
+                ? () => onEditCustomCode(selected.id)
+                : undefined
+            }
+          />
         </>
       )}
 
@@ -217,9 +232,11 @@ export function Inspector({
 function ElementFields({
   el,
   onChange,
+  onEditCustomCode,
 }: {
   el: WidgetElement
   onChange: (patch: Partial<WidgetElement>) => void
+  onEditCustomCode?: () => void
 }) {
   const colorField = (key: string, value: string) => (
     <Field label={key}>
@@ -456,6 +473,33 @@ function ElementFields({
               />
               Show label
             </label>
+          ) : null}
+        </>
+      )
+    case 'custom':
+      return (
+        <>
+          <Field label="Preview label">
+            <input value={el.label} onChange={(e) => onChange({ label: e.target.value })} />
+          </Field>
+          <Field label="Extra sources">
+            <textarea
+              className="code-input compact"
+              rows={2}
+              value={el.sources}
+              placeholder="RxBt, RQly"
+              onChange={(e) => onChange({ sources: e.target.value })}
+            />
+          </Field>
+          <p className="muted small">
+            {el.code.trim() || el.createCode.trim()
+              ? 'Custom Lua configured.'
+              : 'No Lua yet — open the editor to add code.'}
+          </p>
+          {onEditCustomCode ? (
+            <button type="button" className="primary" onClick={onEditCustomCode}>
+              Edit custom Lua…
+            </button>
           ) : null}
         </>
       )

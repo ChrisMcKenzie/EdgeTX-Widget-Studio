@@ -51,10 +51,22 @@ export function validateProject(project: WidgetProject): ValidationIssue[] {
     }
   }
 
+  for (const custom of project.elements.filter((e) => e.type === 'custom')) {
+    if (!custom.code.trim() && !custom.createCode.trim()) {
+      issues.push({
+        level: 'warning',
+        message: `Custom Lua "${custom.name}" has no code — open Edit custom Lua to add it.`,
+      })
+    }
+  }
+
   const sources = new Set<string>()
   for (const el of project.elements) {
     if ('source' in el && typeof el.source === 'string') sources.add(el.source)
     if (el.type === 'elrsLink') sources.add(el.metric)
+    if (el.type === 'custom') {
+      for (const src of parseCustomSources(el.sources)) sources.add(src)
+    }
   }
   if (sources.size > 12) {
     issues.push({
@@ -118,11 +130,34 @@ function collectSources(elements: WidgetElement[]): string[] {
       case 'timer':
         set.add(`Tmr${el.timerIndex + 1}`)
         break
+      case 'custom':
+        for (const src of parseCustomSources(el.sources)) set.add(src)
+        break
       default:
         break
     }
   }
   return [...set].sort()
+}
+
+/** Parse comma / whitespace separated telemetry source names. */
+export function parseCustomSources(raw: string): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const part of raw.split(/[\s,]+/)) {
+    const src = part.trim()
+    if (!src || seen.has(src)) continue
+    seen.add(src)
+    out.push(src)
+  }
+  return out
+}
+
+/** Indent a user Lua snippet; blank lines preserved. */
+export function indentLua(code: string, indent: string): string[] {
+  const trimmed = code.replace(/\r\n/g, '\n').replace(/\s+$/, '')
+  if (!trimmed.trim()) return []
+  return trimmed.split('\n').map((line) => (line.length ? `${indent}${line}` : ''))
 }
 
 function textX(align: Align, ox: number, w: number): string {
@@ -299,6 +334,14 @@ function emitElement(el: WidgetElement, indent: string): string[] {
       lines.push(`${indent}end`)
       break
     }
+    case 'custom': {
+      if (!el.code.trim()) break
+      lines.push(`${indent}do`)
+      lines.push(`${indent}  local ox, oy, ow, oh = ${el.x}, ${el.y}, ${el.w}, ${el.h}`)
+      lines.push(...indentLua(el.code, `${indent}  `))
+      lines.push(`${indent}end`)
+      break
+    }
     default:
       break
   }
@@ -341,6 +384,13 @@ export function generateLua(project: WidgetProject): string {
   L.push(`  local widget = { zone = zone, options = opts, fields = {} }`)
   for (const src of sources) {
     L.push(`  widget.fields["${luaEscape(src)}"] = resolveField("${luaEscape(src)}")`)
+  }
+  for (const el of elements.filter((e) => e.type === 'custom')) {
+    if (!el.createCode.trim()) continue
+    L.push(`  -- custom create: ${luaEscape(el.name)}`)
+    L.push(`  do`)
+    L.push(...indentLua(el.createCode, '    '))
+    L.push(`  end`)
   }
   L.push(`  return widget`)
   L.push(`end`)

@@ -252,6 +252,14 @@ export function PreviewElement({
       )
       break
     }
+    case 'custom':
+      content = (
+        <div className="preview-custom" title="Custom Lua (runs on radio)">
+          <strong>{el.label || 'Custom Lua'}</strong>
+          <span>{el.code.trim() ? 'Lua snippet' : 'Empty — edit code'}</span>
+        </div>
+      )
+      break
     default:
       content = null
   }

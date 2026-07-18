@@ -10,10 +10,17 @@ export interface ModuleDefinition {
   type: ModuleType
   label: string
   description: string
-  category: 'draw' | 'data' | 'elrs'
+  category: 'draw' | 'data' | 'elrs' | 'advanced'
   defaultSize: { w: number; h: number }
   create: (id: string, zIndex: number, x: number, y: number) => WidgetElement
 }
+
+export const CUSTOM_CODE_STARTER = `-- Custom refresh code
+-- Locals: zx, zy, zw, zh, ox, oy, ow, oh, widget, val, event, touchState
+-- Example: draw a custom sensor value
+-- local v = val("RxBt")
+-- lcd.drawText(zx+ox, zy+oy, v and string.format("%.1fV", v) or "--", SMLSIZE+WHITE)
+`
 
 function base(
   id: string,
@@ -211,6 +218,21 @@ export const MODULE_REGISTRY: ModuleDefinition[] = [
       align: 'CENTER' as Align,
       bold: true,
       showLabel: true,
+    }),
+  },
+  {
+    type: 'custom',
+    label: 'Custom Lua',
+    description: 'Inject Lua for special data or features',
+    category: 'advanced',
+    defaultSize: { w: 120, h: 48 },
+    create: (id, z, x, y) => ({
+      ...base(id, 'custom', 'Custom', z, x, y, 120, 48),
+      type: 'custom',
+      label: 'Custom Lua',
+      sources: '',
+      createCode: '',
+      code: CUSTOM_CODE_STARTER,
     }),
   },
 ]

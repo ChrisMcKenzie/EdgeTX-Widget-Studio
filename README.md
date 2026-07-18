@@ -7,8 +7,9 @@ Hosted as a static site — ideal for **GitHub Pages**.
 ## Features
 
 - Visual editor: palette, scaled radio canvas, property inspector
-- Modules: text, rectangle, line, image placeholder, telemetry value, H/V bars, gauge, timer, ELRS link stats
+- Modules: text, rectangle, line, image placeholder, telemetry value, H/V bars, gauge, timer, ELRS link stats, **Custom Lua**
 - Telemetry presets: `1RSS`, `2RSS`, `RQly`, `RSNR`, `RFMD`, `TPWR`, `RSSI`, `RxBt`, `VFAS`, `Curr`, `Alt`, GPS, timers, plus custom sensor names
+- Custom Lua prompt: inject create/refresh snippets for special data or features (escape hatch)
 - Undo/redo, local draft persistence, JSON import/export
 - Generates EdgeTX Lua (`create` / `update` / `refresh`) with `getFieldInfo` + `getValue`
 - ZIP download: `WIDGETS/<Folder>/main.lua`, install notes, and project JSON
@@ -63,7 +64,8 @@ VITE_BASE_PATH=/ npm run build
 ## Important limitations
 
 - The browser preview is a **simulation**. It does not talk to ELRS or the radio.
-- Advanced CRSF parameter protocols (e.g. VTX Admin via `crossfireTelemetryPop`) are not generated in this MVP; ELRS **link stats** use normal telemetry sensors.
+- Advanced CRSF parameter protocols (e.g. VTX Admin via `crossfireTelemetryPop`) are not built as visual modules; use a **Custom Lua** module to inject that logic yourself.
+- Custom Lua preview is a placeholder only — run exported code on the radio to verify behavior.
 - Widget folder ≤ 8 characters; display name ≤ 10 characters (EdgeTX rules).
 
 ## Project layout

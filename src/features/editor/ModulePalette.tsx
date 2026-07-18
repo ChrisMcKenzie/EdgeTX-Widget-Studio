@@ -10,6 +10,7 @@ export function ModulePalette({ onAdd }: Props) {
     { id: 'draw', title: 'Drawing' },
     { id: 'data', title: 'Telemetry & data' },
     { id: 'elrs', title: 'ELRS' },
+    { id: 'advanced', title: 'Advanced' },
   ] as const
 
   return (
